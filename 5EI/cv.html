@@ -1,5 +1,5 @@
-var TdC = {}; //Tasso di cambio (1 EUR = X USD)
-var DtdC = ""; //Data dell'XML
+var TdC = {}; 
+var DtdC = ""; 
 var Str = document.getElementById("partenza"); //Valuta partenza
 var Arv = document.getElementById("arrivo"); //Valuta arrivo
 var S = document.getElementById("stato"); //Stato
@@ -12,36 +12,36 @@ function aggiungiValuta(select, valuta) {
   select.appendChild(opt);
 }
 
-var rqst = new XMLHttpRequest(); //Carica senza ricaricare la pagina
-rqst.open("GET", "https://proxy.cors.dev/https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml", true); //Leggiamo XML da ECB
-rqst.onload = function () { //Arrivo risposta
-  if (rqst.status == 200 && rqst.responseXML) { //Se la richiesta è riuscita (status:200) e è stato ricevuto l'XML
-    var src = rqst.responseXML.getElementsByTagName("Cube"); //Ricerca nell'XML dei tag "Cube"
+var rqst = new XMLHttpRequest(); 
+rqst.open("GET", "https://proxy.cors.dev/https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml", true); 
+rqst.onload = function () { 
+  if (rqst.status == 200 && rqst.responseXML) { 
+    var src = rqst.responseXML.getElementsByTagName("Cube"); 
     TdC["EUR"] = 1;
-    aggiungiValuta(Str, "EUR"); //Inizializza euro, valuta di riferimento per i cambi
+    aggiungiValuta(Str, "EUR"); 
     aggiungiValuta(Arv, "EUR");
 
-    for (var i = 0; i < src.length; i++) { //Ciclo per leggere tutte le valute e i relativi tassi di cambio
+    for (var i = 0; i < src.length; i++) { 
       var VAL = src[i].getAttribute("currency");
       var CNG = src[i].getAttribute("rate");
 
-      if (VAL && CNG) { //Porta i valori letti nell'XML in valori leggibili
+      if (VAL && CNG) { 
         TdC[VAL] = Number(CNG);
         aggiungiValuta(Str, VAL);
         aggiungiValuta(Arv, VAL);
       }
 
-      if (src[i].getAttribute("time")) {//Recupera la data
+      if (src[i].getAttribute("time")) {
         DTdC = src[i].getAttribute("time");
       }
     }
 
-    S.textContent = "Cambi del " + DTdC; //Controllo stato
+    S.textContent = "Cambi del " + DTdC; 
   } else {
     S.textContent = "Impossibile caricare il file XML.";
   }
 };
-rqst.onerror = function () { //Controllo COllegamento
+rqst.onerror = function () { 
   S.textContent = "Errore di collegamento. Riprova più tardi.";
 };
 rqst.send();
