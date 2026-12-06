@@ -1,0 +1,26 @@
+<html>
+<body>
+    <h2>Convertitore valute</h2>
+    <input type="number" id="euro" placeholder="Euro">
+    <select id="divisa"></select>
+    <button onclick="converti()">Converti</button>
+    <p id="risultato"></p>
+
+    <script>
+        var xhr = new XMLHttpRequest();
+        xhr.open("GET", "eurofxref-daily.xml", true);
+        xhr.overrideMimeType("text/xml");
+        xhr.onload = function() {
+            var dati = xhr.responseXML.getElementsByTagNameNS("*", "Cube");
+            for (var i = 0; i < dati.length; i++)
+                if (dati[i].hasAttribute("currency"))
+                    divisa.add(new Option(dati[i].getAttribute("currency"), dati[i].getAttribute("rate")));
+        };
+        xhr.send();
+
+        function converti() {
+            risultato.innerHTML = (euro.value * divisa.value).toFixed(2);
+        }
+    </script>
+</body>
+</html>
