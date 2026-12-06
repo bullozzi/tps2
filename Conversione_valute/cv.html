@@ -1,23 +1,32 @@
 <html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body { font-family: Arial; background: #eaf2f8; text-align: center; padding: 40px; }
+        h2 { color: #1e3a5f; }
+        input, select, button { padding: 12px; margin: 8px; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; }
+        button { background: #2563eb; color: white; border: none; cursor: pointer; }
+        button:hover { background: #1d4ed8; }
+        #risultato { font-size: 28px; font-weight: bold; color: #15803d; }
+    </style>
+</head>
 <body>
     <h2>Convertitore valute</h2>
-    <input type="number" id="euro" placeholder="Euro">
+    <input type="number" id="euro" placeholder="Inserisci euro">
     <select id="divisa"></select>
     <button onclick="converti()">Converti</button>
     <p id="risultato"></p>
 
     <script>
         var xhr = new XMLHttpRequest();
-        xhr.open("GET", "eurofxref-daily.xml", true);
-        xhr.overrideMimeType("text/xml");
+        xhr.open("GET", "./eurofxref-daily.xml", true);
         xhr.onload = function() {
-            var dati = xhr.responseXML.getElementsByTagNameNS("*", "Cube");
+            if (xhr.status != 200) return alert("File XML non trovato");
+            var dati = xhr.responseXML.querySelectorAll("[currency]");
             for (var i = 0; i < dati.length; i++)
-                if (dati[i].hasAttribute("currency"))
-                    divisa.add(new Option(dati[i].getAttribute("currency"), dati[i].getAttribute("rate")));
+                divisa.add(new Option(dati[i].getAttribute("currency"), dati[i].getAttribute("rate")));
         };
         xhr.send();
-
         function converti() {
             risultato.innerHTML = (euro.value * divisa.value).toFixed(2);
         }
