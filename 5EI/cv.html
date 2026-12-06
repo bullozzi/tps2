@@ -1,57 +1,26 @@
-
-<!DOCTYPE html>
-<html lang="it">
-<head>
-    <meta charset="UTF-8">
-    <title>Convertitore Valute</title>
-</head>
+<html>
 <body>
-
-    <h2>Convertitore Valute</h2>
-
-    <label>Quantità in euro:</label>
-    <input type="number" id="quantita">
-
-    <label>Divisa:</label>
+    <h2>Convertitore valute</h2>
+    <input type="number" id="euro" placeholder="Euro">
     <select id="divisa"></select>
-
     <button onclick="converti()">Converti</button>
-
-    <h3 id="risultato"></h3>
+    <p id="risultato"></p>
 
     <script>
-        var richiesta = new XMLHttpRequest();
-        richiesta.open("GET", "eurofxref-daily.xml", true);
-
-        richiesta.onload = function() {
-            var xml = richiesta.responseXML;
-            var valute = xml.getElementsByTagName("Cube");
-
-            for (var i = 0; i < valute.length; i++) {
-                var valuta = valute[i].getAttribute("currency");
-                var tasso = valute[i].getAttribute("rate");
-
-                if (valuta != null) {
-                    var opzione = document.createElement("option");
-                    opzione.textContent = valuta;
-                    opzione.value = tasso;
-                    document.getElementById("divisa").appendChild(opzione);
-                }
-            }
+        var xhr = new XMLHttpRequest();
+        xhr.open("GET", "eurofxref-daily.xml", true);
+        xhr.overrideMimeType("text/xml");
+        xhr.onload = function() {
+            var dati = xhr.responseXML.getElementsByTagNameNS("*", "Cube");
+            for (var i = 0; i < dati.length; i++)
+                if (dati[i].hasAttribute("currency"))
+                    divisa.add(new Option(dati[i].getAttribute("currency"), dati[i].getAttribute("rate")));
         };
-
-        richiesta.send();
+        xhr.send();
 
         function converti() {
-            var quantita = document.getElementById("quantita").value;
-            var divisa = document.getElementById("divisa");
-            var risultato = quantita * divisa.value;
-
-            document.getElementById("risultato").innerHTML =
-                risultato.toFixed(2) + " " +
-                divisa.options[divisa.selectedIndex].text;
+            risultato.innerHTML = (euro.value * divisa.value).toFixed(2);
         }
     </script>
-
 </body>
 </html>
