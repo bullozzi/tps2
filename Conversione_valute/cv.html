@@ -1,35 +1,71 @@
-<html>
-<head>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <style>
-        body { font-family: Arial; background: #eaf2f8; text-align: center; padding: 40px; }
-        h2 { color: #1e3a5f; }
-        input, select, button { padding: 12px; margin: 8px; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; }
-        button { background: #2563eb; color: white; border: none; cursor: pointer; }
-        button:hover { background: #1d4ed8; }
-        #risultato { font-size: 28px; font-weight: bold; color: #15803d; }
-    </style>
-</head>
-<body>
-    <h2>Convertitore valute</h2>
-    <input type="number" id="euro" placeholder="Inserisci euro">
-    <select id="divisa"></select>
-    <button onclick="converti()">Converti</button>
-    <p id="risultato"></p>
+<script>
+  var euro = document.getElementById("euro");
+  var divisa = document.getElementById("divisa");
+  var risultato = document.getElementById("risultato");
 
-    <script>
-        var xhr = new XMLHttpRequest();
-        xhr.open("GET", "./eurofxref-daily.xml", true);
-        xhr.onload = function() {
-            if (xhr.status != 200) return alert("File XML non trovato");
-            var dati = xhr.responseXML.querySelectorAll("[currency]");
-            for (var i = 0; i < dati.length; i++)
-                divisa.add(new Option(dati[i].getAttribute("currency"), dati[i].getAttribute("rate")));
-        };
-        xhr.send();
-        function converti() {
-            risultato.innerHTML = (euro.value * divisa.value).toFixed(2);
-        }
-    </script>
-</body>
-</html>
+  var xhr = new XMLHttpRequest();
+  xhr.open("GET", "./eurofxref-daily.xml", true);
+
+  xhr.onload = function() {
+    if (xhr.status != 200 || xhr.responseXML == null) {
+      alert("File XML non trovato o non leggibile");
+      return;
+    }
+
+    var dati = xhr.responseXML.getElementsByTagName("Cube");
+
+    for (var i = 0; i < dati.length; i++) {
+      var codice = dati[i].getAttribute("currency");
+      var cambio = dati[i].getAttribute("rate");
+
+      if (codice != null && cambio != null) {
+        var opzione = document.createElement("option");
+        opzione.textContent = codice;
+        opzione.value = cambio;
+        divisa.appendChild(opzione);
+      }
+    }
+  };
+
+  xhr.send();
+
+  function converti() {
+    risultato.textContent =
+      (Number(euro.value) * Number(divisa.value)).toFixed(2);
+  }
+</script><script>
+  var euro = document.getElementById("euro");
+  var divisa = document.getElementById("divisa");
+  var risultato = document.getElementById("risultato");
+
+  var xhr = new XMLHttpRequest();
+  xhr.open("GET", "./eurofxref-daily.xml", true);
+
+  xhr.onload = function() {
+    if (xhr.status != 200 || xhr.responseXML == null) {
+      alert("File XML non trovato o non leggibile");
+      return;
+    }
+
+    var dati = xhr.responseXML.getElementsByTagName("Cube");
+
+    for (var i = 0; i < dati.length; i++) {
+      var codice = dati[i].getAttribute("currency");
+      var cambio = dati[i].getAttribute("rate");
+
+      if (codice != null && cambio != null) {
+        var opzione = document.createElement("option");
+        opzione.textContent = codice;
+        opzione.value = cambio;
+        divisa.appendChild(opzione);
+      }
+    }
+  };
+
+  xhr.send();
+
+  function converti() {
+    risultato.textContent =
+      (Number(euro.value) * Number(divisa.value)).toFixed(2);
+  }
+</script>
